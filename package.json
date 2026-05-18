@@ -1,0 +1,12 @@
+{
+  "name": "warehouse-practice",
+  "version": "1.0.0",
+  "description": "Веб-система учета складских операций и остатков",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "sku": "ITM-1001",
+      "name": "Ноутбук офисный",
+      "category": "Оборудование",
+      "unit": "шт",
+      "quantity": 8,
+      "reserved": 1,
+      "minStock": 5,
+      "batch": "NB-0426",
+      "location": "A-01-01",
+      "expires": "",
+      "status": "active"
+    },
+    {
+      "id": 2,
+      "sku": "ITM-2040",
+      "name": "Картридж лазерный",
+      "category": "Расходники",
+      "unit": "шт",
+      "quantity": 18,
+      "reserved": 17,
+      "minStock": 12,
+      "batch": "CRT-0426",
+      "location": "B-03-02",
+      "expires": "",
+      "status": "active"
+    },
+    {
+      "id": 3,
+      "sku": "ITM-3088",
+      "name": "Кабель витая пара 3 м",
+      "category": "Кабели",
+      "unit": "шт",
+      "quantity": 42,
+      "reserved": 0,
+      "minStock": 30,
+      "batch": "CBL-0426",
+      "location": "C-02-04",
+      "expires": "",
+      "status": "active"
+    },
+    {
+      "id": 4,
+      "sku": "ITM-4501",
+      "name": "Антисептик складской",
+      "category": "Хозтовары",
+      "unit": "л",
+      "quantity": 9,
+      "reserved": 0,
+      "minStock": 10,
+      "batch": "SAN-0526",
+      "location": "D-01-03",
+      "expires": "2026-06-10",
+      "status": "active"
+    },
+    {
+      "id": 5,
+      "sku": "ITM-1488",
+      "name": "Макс",
+      "category": "Чел",
+      "unit": "шт",
+      "quantity": 1002,
+      "reserved": 0,
+      "minStock": 0,
+      "batch": "LOI-228",
+      "location": "E-BA-T",
+      "expires": "2030-05-12",
+      "status": "active"
+    }
+  ],
+  "operations": [
+    {
+      "id": 1,
+      "date": "2026-05-12 10:00",
+      "type": "receive",
+      "productId": 1,
+      "quantity": 8,
+      "from": "",
+      "to": "A-01-01",
+      "comment": "Первичная приемка"
+    },
+    {
+      "id": 2,
+      "date": "2026-05-12 10:20",
+      "type": "reserve",
+      "productId": 2,
+      "quantity": 4,
+      "from": "B-03-02",
+      "to": "",
+      "comment": "Резерв для отдела продаж"
+    },
+    {
+      "id": 3,
+      "date": "2026-05-12 23:58",
+      "type": "reserve",
+      "productId": 1,
+      "quantity": 1,
+      "from": "A-01-01",
+      "to": "",
+      "comment": "пыска"
+    },
+    {
+      "id": 4,
+      "date": "2026-05-12 23:58",
+      "type": "reserve",
+      "productId": 1,
+      "quantity": 6,
+      "from": "A-01-01",
+      "to": "",
+      "comment": "пыска"
+    },
+    {
+      "id": 5,
+      "date": "2026-05-13 00:11",
+      "type": "receive",
+      "productId": 5,
+      "quantity": 2,
+      "from": "",
+      "to": "E-BA-T",
+      "comment": "НАДО"
+    },
+    {
+      "id": 6,
+      "date": "2026-05-13 00:12",
+      "type": "release",
+      "productId": 1,
+      "quantity": 6,
+      "from": "A-01-01",
+      "to": "",
+      "comment": "Снятие резерва"
+    },
+    {
+      "id": 7,
+      "date": "2026-05-13 00:12",
+      "type": "release",
+      "productId": 1,
+      "quantity": 1,
+      "from": "A-01-01",
+      "to": "",
+      "comment": "Снятие резерва"
+    },
+    {
+      "id": 8,
+      "date": "2026-05-13 00:15",
+      "type": "reserve",
+      "productId": 2,
+      "quantity": 13,
+      "from": "B-03-02",
+      "to": "",
+      "comment": "МАксим"
+    }
+  ],
+  "reservations": [
+    {
+      "id": 1,
+      "date": "2026-05-12 10:20",
+      "productId": 2,
+      "quantity": 4,
+      "customer": "Отдел продаж",
+      "status": "active"
+    },
+    {
+      "id": 2,
+      "date": "2026-05-12 23:58",
+      "productId": 1,
+      "quantity": 1,
+      "customer": "пыска",
+      "status": "closed"
+    },
+    {
+      "id": 3,
+      "date": "2026-05-12 23:58",
+      "productId": 1,
+      "quantity": 6,
+      "customer": "пыска",
+      "status": "closed"
+    },
+    {
+      "id": 4,
+      "date": "2026-05-13 00:15",
+      "productId": 2,
+      "quantity": 13,
+      "customer": "МАксим",
+      "status": "active"
+    }
+  ]
+}

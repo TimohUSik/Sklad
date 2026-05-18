@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Складской учет</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <h1>Панель складского учета</h1>
+        <p class="header-note">Товары, остатки, резервы и складские операции</p>
+      </div>
+      <div class="header-actions">
+        <span id="syncStatus" class="status-pill">Подключение</span>
+        <button class="ghost-button" id="refreshButton" type="button">Обновить</button>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Разделы системы">
+      <button class="tab-button active" data-tab="dashboard" type="button">Обзор</button>
+      <button class="tab-button" data-tab="products" type="button">Товары</button>
+      <button class="tab-button" data-tab="operations" type="button">Операции</button>
+      <button class="tab-button" data-tab="reservations" type="button">Резервы</button>
+      <button class="tab-button" data-tab="reports" type="button">Отчеты</button>
+    </nav>
+
+    <main>
+      <section class="tab-page active" id="tab-dashboard">
+        <div class="stat-grid" id="dashboardStats"></div>
+        <div class="split-layout">
+          <section class="panel">
+            <div class="panel-title">
+              <h2>Минимальные остатки</h2>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Артикул</th>
+                    <th>Товар</th>
+                    <th>Остаток</th>
+                    <th>Минимум</th>
+                  </tr>
+                </thead>
+                <tbody id="lowStockTable"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-title">
+              <h2>Сроки годности</h2>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Партия</th>
+                    <th>Товар</th>
+                    <th>До</th>
+                    <th>Дней</th>
+                  </tr>
+                </thead>
+                <tbody id="expiryTable"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel">
+          <div class="panel-title">
+            <h2>Последние операции</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Дата</th>
+                  <th>Тип</th>
+                  <th>Товар</th>
+                  <th>Кол-во</th>
+                  <th>Комментарий</th>
+                </tr>
+              </thead>
+              <tbody id="recentOperationsTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="tab-page" id="tab-products">
+        <section class="panel">
+          <div class="panel-title">
+            <h2 id="productFormTitle">Новый товар</h2>
+            <button class="ghost-button hidden" id="cancelProductEdit" type="button">Отмена</button>
+          </div>
+          <form class="form-grid" id="productForm">
+            <input type="hidden" name="id">
+            <label>
+              Артикул
+              <input name="sku" placeholder="ITM-5000" required>
+            </label>
+            <label>
+              Наименование
+              <input name="name" placeholder="Товар" required>
+            </label>
+            <label>
+              Категория
+              <input name="category" placeholder="Категория" required>
+            </label>
+            <label>
+              Единица
+              <input name="unit" value="шт" required>
+            </label>
+            <label>
+              Начальный остаток
+              <input name="quantity" type="number" min="0" step="0.01" value="0">
+            </label>
+            <label>
+              Минимальный остаток
+              <input name="min_stock" type="number" min="0" step="0.01" value="0">
+            </label>
+            <label>
+              Статус
+              <select name="status">
+                <option value="active">Активен</option>
+                <option value="archived">Архив</option>
+              </select>
+            </label>
+            <button class="primary-button" type="submit">Сохранить товар</button>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">
+            <h2>Номенклатура</h2>
+            <div class="toolbar">
+              <input id="productSearch" placeholder="Поиск">
+              <select id="productStatus">
+                <option value="active">Активные</option>
+                <option value="all">Все</option>
+                <option value="archived">Архив</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Артикул</th>
+                  <th>Наименование</th>
+                  <th>Категория</th>
+                  <th>Остаток</th>
+                  <th>Резерв</th>
+                  <th>Статус</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="productsTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="tab-page" id="tab-operations">
+        <section class="panel">
+          <div class="panel-title">
+            <h2>Складская операция</h2>
+          </div>
+          <form class="form-grid" id="operationForm">
+            <label>
+              Тип
+              <select name="type" id="operationType">
+                <option value="receive">Приемка</option>
+                <option value="move">Перемещение</option>
+                <option value="write_off">Списание</option>
+                <option value="inventory">Инвентаризация</option>
+              </select>
+            </label>
+            <label>
+              Товар
+              <select name="product_id" id="operationProduct"></select>
+            </label>
+            <label class="batch-dependent">
+              Партия
+              <select name="batch_id" id="operationBatch"></select>
+            </label>
+            <label class="receive-only">
+              Номер партии
+              <input name="batch_number" placeholder="LOT-001">
+            </label>
+            <label class="receive-only">
+              Ячейка
+              <input name="location" placeholder="A-01-01">
+            </label>
+            <label class="receive-only">
+              Срок годности
+              <input name="expires_at" type="date">
+            </label>
+            <label class="move-only hidden">
+              Новая ячейка
+              <input name="to_location" placeholder="B-02-03">
+            </label>
+            <label>
+              Количество
+              <input name="quantity" type="number" min="0.01" step="0.01" required>
+            </label>
+            <label class="wide-field">
+              Комментарий
+              <input name="comment" placeholder="Основание операции">
+            </label>
+            <button class="primary-button" type="submit">Провести операцию</button>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">
+            <h2>Журнал операций</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Дата</th>
+                  <th>Тип</th>
+                  <th>Товар</th>
+                  <th>Партия</th>
+                  <th>Кол-во</th>
+                  <th>Маршрут</th>
+                  <th>Комментарий</th>
+                </tr>
+              </thead>
+              <tbody id="operationsTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="tab-page" id="tab-reservations">
+        <section class="panel">
+          <div class="panel-title">
+            <h2>Новый резерв</h2>
+          </div>
+          <form class="form-grid" id="reservationForm">
+            <label>
+              Товар
+              <select name="product_id" id="reservationProduct"></select>
+            </label>
+            <label>
+              Партия
+              <select name="batch_id" id="reservationBatch"></select>
+            </label>
+            <label>
+              Количество
+              <input name="quantity" type="number" min="0.01" step="0.01" required>
+            </label>
+            <label>
+              Получатель
+              <input name="customer" placeholder="Подразделение" required>
+            </label>
+            <button class="primary-button" type="submit">Зарезервировать</button>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">
+            <h2>Резервы</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Дата</th>
+                  <th>Товар</th>
+                  <th>Партия</th>
+                  <th>Кол-во</th>
+                  <th>Получатель</th>
+                  <th>Статус</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="reservationsTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="tab-page" id="tab-reports">
+        <section class="panel">
+          <div class="panel-title">
+            <h2>Отчет по остаткам</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Артикул</th>
+                  <th>Товар</th>
+                  <th>Всего</th>
+                  <th>Доступно</th>
+                  <th>Резерв</th>
+                  <th>Мин.</th>
+                </tr>
+              </thead>
+              <tbody id="stockReportTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="split-layout">
+          <section class="panel">
+            <div class="panel-title">
+              <h2>Партии со сроком годности</h2>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Партия</th>
+                    <th>Товар</th>
+                    <th>Остаток</th>
+                    <th>Дней</th>
+                  </tr>
+                </thead>
+                <tbody id="expiryReportTable"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-title">
+              <h2>Сводка операций</h2>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Тип</th>
+                    <th>Операций</th>
+                    <th>Кол-во</th>
+                  </tr>
+                </thead>
+                <tbody id="operationReportTable"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast hidden" id="toast"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>
